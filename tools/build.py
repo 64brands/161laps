@@ -1,4 +1,5 @@
-"""Builds public/index.html and a page for each episode in content/episodes/ (NAME.json for the summary, NAME.txt for the transcript).
+"""Builds public/index.html and a page for each episode in content/episodes/ (epN-guest-name.json for the summary, .txt for the transcript).
+Page addresses match the Acast naming: 161laps.com/ep8-neil-crompton
 New episode: add it to the top of content/episodes.json, then run: python3 tools/build.py"""
 import json, re, html, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent
@@ -108,7 +109,7 @@ apps = [f'<a href="{esc(u)}">{n}</a>' for n, u in MORE_APPS if u]
 also = " and ".join([", ".join(apps[:-1]), apps[-1]]) if len(apps) > 1 else apps[0]
 old = (R / "content/contact.html").read_text(encoding="utf-8")
 P = {d["n"]: d for d in (json.loads(x.read_text(encoding="utf-8")) for x in sorted((R / "content/episodes").glob("*.json")))}
-read = f' · <a href="/episodes/{P[f["n"]]["slug"]}/">Read the interview</a>' if f["n"] in P else ""
+read = f' · <a href="/{P[f["n"]]["slug"]}">Read the interview</a>' if f["n"] in P else ""
 home = f'''    <section class="intro">
       <h1>Inside the stories and business of motorsport</h1>
       <a class="feature" href="https://www.youtube.com/watch?v={f['id']}" data-video="{f['id']}" data-title="{esc(f['title'])}">
@@ -182,7 +183,7 @@ def secs(t):
 
 def episode(d):
     e = next(x for x in E if x["n"] == d["n"])
-    url = f"https://161laps.com/episodes/{d['slug']}/"
+    url = f"https://161laps.com/{d['slug']}"
     yt = f"https://www.youtube.com/watch?v={e['id']}"
     img = f"https://i.ytimg.com/vi/{e['id']}/maxresdefault.jpg"
     host, guest = "Paul Burfitt", e["guest"]
@@ -250,11 +251,9 @@ def episode(d):
       <div class="player-bar"><a id="player-yt" href="{YT}">Watch on YouTube</a><button type="button" id="player-close">Close</button></div>
       <div class="player-frame" id="player-frame"></div>
     </dialog>"""
-    out = R / f"public/episodes/{d['slug']}"
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "index.html").write_text(page(f"/episodes/{d['slug']}/", d["title"], d["desc"], body, '  <script type="application/ld+json">' + json.dumps(graph, ensure_ascii=False) + "</script>\n", img), encoding="utf-8")
+    (R / f"public/{d['slug']}.html").write_text(page(f"/{d['slug']}", d["title"], d["desc"], body, '  <script type="application/ld+json">' + json.dumps(graph, ensure_ascii=False) + "</script>\n", img), encoding="utf-8")
 
 for d in P.values(): episode(d)
-urls = ["/"] + [f"/episodes/{d['slug']}/" for d in P.values()]
+urls = ["/"] + [f"/{d['slug']}" for d in P.values()]
 (R / "public/sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>https://161laps.com{u}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
 print("built", len(E), "episodes,", len(P), "episode pages")
