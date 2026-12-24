@@ -116,9 +116,6 @@ home = f'''    <section class="intro">
         <p class="meta">Episode {f['n']} · {f['min']} min</p>
         <h2>{esc(f['guest'])}</h2>
         <p>{esc(f['intro'])}</p>
-        <div class="btns">
-          <a class="btn btn-main" href="https://www.youtube.com/watch?v={f['id']}" data-video="{f['id']}" data-title="{esc(f['title'])}">Watch now</a>
-        </div>
         {badges("https://www.youtube.com/watch?v=" + f["id"])}
       </div>
     </section>
