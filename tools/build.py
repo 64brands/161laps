@@ -8,6 +8,12 @@ YT = "https://www.youtube.com/@161laps"
 SUB = YT + "?sub_confirmation=1"
 APPLE = "https://podcasts.apple.com/podcast/id6835795306"
 SPOTIFY = "https://open.spotify.com/show/0pjoymp2Grg8Ubv0090YK5"
+# Smaller apps under the player. An empty link stays hidden until it's filled in.
+MORE_APPS = [
+    ("Amazon Music", "https://music.amazon.com/podcasts/d3c5da06-550c-4ba1-af83-537846a1c971/161-laps"),
+    ("Audible", "https://www.audible.com.au/podcast/161-Laps/B0HRN1WZN5"),
+    ("iHeartRadio", ""),
+]
 ACAST = "https://embed.acast.com/6afbd37a8b6a3d4d2ec7b8d2?theme=light&cover=false&episode-order=desc&accentColor=ffffff&bgColor=161616&secondaryColor=ffffff&feed=true"
 TITLE = "161 Laps | The Business and Stories of Supercars, GT and NASCAR"
 DESC = "161 Laps is a motorsport interview show hosted by Paul Burfitt. Long conversations with drivers, team owners and the people who run the sport, from Neil Crompton to Paul Dumbrell."
@@ -54,7 +60,7 @@ def page(path, title, desc, body, extra=""):
   <link rel="icon" href="/assets/icon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="/assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icon-180.png">
-  <link rel="stylesheet" href="/css/site.css?v=3">
+  <link rel="stylesheet" href="/css/site.css?v=4">
 {extra}</head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -89,10 +95,12 @@ f = next(e for e in E if e.get("featured"))
 spot = f'<a class="btn" href="{SPOTIFY}">Spotify</a>' if SPOTIFY else ""
 graph = {"@context": "https://schema.org", "@graph": [
     {"@type": "WebSite", "@id": "https://161laps.com/#website", "name": "161 Laps", "url": "https://161laps.com/", "publisher": {"@id": "https://161laps.com/#organization"}},
-    {"@type": "Organization", "@id": "https://161laps.com/#organization", "name": "161 Laps", "url": "https://161laps.com/", "logo": "https://161laps.com/assets/icon-192.png", "sameAs": [YT, APPLE] + ([SPOTIFY] if SPOTIFY else []), "founder": {"@id": "https://161laps.com/#paul-burfitt"}, "parentOrganization": {"@type": "Organization", "name": "64 Brands", "url": "https://64.com.au/"}},
+    {"@type": "Organization", "@id": "https://161laps.com/#organization", "name": "161 Laps", "url": "https://161laps.com/", "logo": "https://161laps.com/assets/icon-192.png", "sameAs": [YT, APPLE, SPOTIFY] + [u for _, u in MORE_APPS if u], "founder": {"@id": "https://161laps.com/#paul-burfitt"}, "parentOrganization": {"@type": "Organization", "name": "64 Brands", "url": "https://64.com.au/"}},
     {"@type": "PodcastSeries", "@id": "https://161laps.com/#show", "name": "161 Laps", "url": "https://161laps.com/", "description": DESC, "webFeed": "https://feeds.acast.com/public/shows/6afbd37a8b6a3d4d2ec7b8d2", "author": {"@id": "https://161laps.com/#paul-burfitt"}},
     {"@type": "Person", "@id": "https://161laps.com/#paul-burfitt", "name": "Paul Burfitt", "jobTitle": "Founder and Host", "url": "https://161laps.com/#host", "sameAs": ["https://www.linkedin.com/in/paulburfitt/", "https://64.com.au/"]},
 ]}
+apps = [f'<a href="{esc(u)}">{n}</a>' for n, u in MORE_APPS if u]
+also = " and ".join([", ".join(apps[:-1]), apps[-1]]) if len(apps) > 1 else apps[0]
 old = (R / "content/contact.html").read_text(encoding="utf-8")
 home = f'''    <section class="intro">
       <h1>Inside the business and stories of Supercars, GT and NASCAR</h1>
@@ -128,6 +136,7 @@ home = f'''    <section class="intro">
         <a class="btn" href="{SPOTIFY}">Spotify</a>
         <a class="btn" href="{APPLE}">Apple Podcasts</a>
       </div>
+      <p class="also">Also on {also}</p>
     </section>
     <section class="host" id="host" aria-labelledby="host-h">
       <h2 id="host-h">About the show</h2>
