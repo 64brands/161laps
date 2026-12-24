@@ -188,6 +188,9 @@ def episode(d):
     yt = f"https://www.youtube.com/watch?v={e['id']}"
     img = f"https://i.ytimg.com/vi/{e['id']}/maxresdefault.jpg"
     host, guest = "Paul Burfitt", e["guest"]
+    # First names in the transcript, or "Paul B" and "Paul D" when the guest is a Paul too
+    (h1, h2), (g1, g2) = host.split()[:2], guest.split()[:2]
+    names = {host: h1, guest: g1} if h1 != g1 else {host: f"{h1} {h2[0]}", guest: f"{g1} {g2[0]}"}
     at = lambda t, words, c="": f'<a class="at{c}" href="{yt}&amp;t={secs(t)}s" data-at="{secs(t)}">{words}</a>'
     raw = (R / f"content/episodes/{d['slug']}.txt").read_text(encoding="utf-8")
     parts, chapters = [], []
@@ -200,7 +203,7 @@ def episode(d):
             m = re.match(r"([PN]): (.*)", line)
             if m:
                 who = host if m[1] == "P" else guest
-                said.append(f'<p class="{"host-says" if m[1] == "P" else "guest-says"}"><b>{who.split()[0]}:</b> {esc(m[2], quote=False)}</p>')
+                said.append(f'<p class="{"host-says" if m[1] == "P" else "guest-says"}"><b>{names[who]}:</b> {esc(m[2], quote=False)}</p>')
             else:
                 said.append(f"<p>{esc(line, quote=False)}</p>")
         parts.append(f"""        <details>
