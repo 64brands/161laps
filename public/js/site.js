@@ -23,6 +23,23 @@
   box.addEventListener("close", function () { frame.replaceChildren(); });
 })();
 
+// Episode pages: "Watch from" plays that moment in the video at the top. ?t=90 in the address does the same.
+(function () {
+  var frame = document.getElementById("ep-frame");
+  if (!frame) return;
+  var src = frame.src;
+  document.querySelectorAll("[data-at]").forEach(function (link) {
+    link.addEventListener("click", function (event) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      frame.src = src + "&autoplay=1&start=" + link.dataset.at;
+      document.getElementById("watch").scrollIntoView({ block: "start" });
+    });
+  });
+  var t = parseInt(new URLSearchParams(location.search).get("t"), 10);
+  if (t > 0) frame.src = src + "&start=" + t;
+})();
+
 // Touch screens have no mouse, so a thumbnail turns to colour as it reaches the middle of the screen.
 (function () {
   if (!window.IntersectionObserver || !matchMedia("(hover: none)").matches) return;

@@ -111,6 +111,33 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--green); out
 .player-frame { aspect-ratio: 16 / 9; }
 .player-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
 
+/* Episode pages */
+.read { margin: 18px 0 0; }
+.ep { padding: 24px var(--pad) 10px; }
+.ep > * { max-width: 860px; margin-left: auto; margin-right: auto; }
+.ep h1 { font-size: clamp(28px, 7.6vw, 34px); }
+.ep-head .meta { margin: 12px 0 18px; }
+.ep-video { aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #161616; scroll-margin-top: 84px; }
+.ep-video iframe { display: block; width: 100%; height: 100%; border: 0; }
+.ep-text { padding-top: 22px; }
+.ep-text > h2 { margin: 44px 0 16px; scroll-margin-top: 84px; }
+.topics { margin: 0; padding: 0; list-style: none; }
+.topics li { padding: 20px 0; border-top: 1px solid var(--line); }
+.ep h3 { margin: 0; font-size: 19px; line-height: 1.25; }
+.topics p { margin: 8px 0 4px; color: #dcdde0; }
+.at { display: inline-block; padding: 8px 0; font-weight: 700; font-size: 15px; }
+details { border-top: 1px solid var(--line); }
+details:last-of-type { border-bottom: 1px solid var(--line); }
+summary { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 16px 0; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary h3 { font-size: 17px; }
+summary span { color: var(--soft); font-size: 15px; font-variant-numeric: tabular-nums; }
+summary:hover h3 { text-decoration: underline; }
+details[open] { padding-bottom: 14px; }
+.host-says { color: var(--soft); }
+.ep-join { margin: 44px 0 10px; padding: 30px 20px; border-radius: 16px; background: #fff; color: #000; text-align: center; }
+.ep-join h2 { margin-bottom: 8px; }
+
 footer { padding: 30px var(--pad) calc(34px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); color: var(--soft); font-size: 15px; }
 footer nav { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 16px; }
 footer nav a { padding: 8px 0; color: #fff; text-decoration: none; }
@@ -124,6 +151,9 @@ footer nav a { padding: 8px 0; color: #fff; text-decoration: none; }
   .intro { display: grid; grid-template-columns: 1.15fr 1fr; gap: 0 44px; align-items: center; padding-top: 56px; padding-bottom: 60px; }
   .intro h1 { grid-column: 1 / -1; font-size: clamp(42px, 4.4vw, 60px); max-width: 20ch; margin-bottom: 36px; }
   .feature-text h2 { font-size: 40px; }
+  .ep { padding-top: 48px; }
+  .ep h1 { font-size: 44px; }
+  .ep-text { max-width: 720px; padding-top: 30px; }
   .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; overflow: visible; }
   .row li { max-width: none; }
   .join, .contact { margin-top: 34px; margin-bottom: 34px; padding: 52px 40px; }

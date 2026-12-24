@@ -1,4 +1,4 @@
-"""Builds public/index.html.
+"""Builds public/index.html and a page for each episode in content/episodes/ (NAME.json for the summary, NAME.txt for the transcript).
 New episode: add it to the top of content/episodes.json, then run: python3 tools/build.py"""
 import json, re, html, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent
@@ -39,7 +39,7 @@ def shelf(id_, heading, eps, more=""):
       </ul>
     </section>'''
 
-def page(path, title, desc, body, extra=""):
+def page(path, title, desc, body, extra="", image="https://161laps.com/assets/hero.jpg"):
     url = "https://161laps.com" + path
     return f'''<!DOCTYPE html>
 <html lang="en-AU">
@@ -54,13 +54,13 @@ def page(path, title, desc, body, extra=""):
   <meta property="og:title" content="{esc(title)}">
   <meta property="og:description" content="{esc(desc)}">
   <meta property="og:url" content="{url}">
-  <meta property="og:image" content="https://161laps.com/assets/hero.jpg">
+  <meta property="og:image" content="{image}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0b0b0c">
   <link rel="icon" href="/assets/icon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="/assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icon-180.png">
-  <link rel="stylesheet" href="/css/site.css?v=10">
+  <link rel="stylesheet" href="/css/site.css?v=11">
 {extra}</head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -86,7 +86,7 @@ def page(path, title, desc, body, extra=""):
     </nav>
     <p>161 Laps is produced by <a href="https://64.com.au/">64 Brands</a> in Queensland, Australia. © 2026</p>
   </footer>
-  <script src="/js/site.js?v=4" defer></script>
+  <script src="/js/site.js?v=5" defer></script>
 </body>
 </html>
 '''
@@ -102,6 +102,8 @@ graph = {"@context": "https://schema.org", "@graph": [
 apps = [f'<a href="{esc(u)}">{n}</a>' for n, u in MORE_APPS if u]
 also = " and ".join([", ".join(apps[:-1]), apps[-1]]) if len(apps) > 1 else apps[0]
 old = (R / "content/contact.html").read_text(encoding="utf-8")
+P = {d["n"]: d for d in (json.loads(x.read_text(encoding="utf-8")) for x in sorted((R / "content/episodes").glob("*.json")))}
+read = f'<p class="read"><a href="/episodes/{P[f["n"]]["slug"]}/">Read the full interview</a></p>' if f["n"] in P else ""
 home = f'''    <section class="intro">
       <h1>Inside the stories and business of motorsport</h1>
       <a class="feature" href="https://www.youtube.com/watch?v={f['id']}" data-video="{f['id']}" data-title="{esc(f['title'])}">
@@ -116,6 +118,7 @@ home = f'''    <section class="intro">
           {spot}
           <a class="btn" href="{APPLE}">Apple Podcasts</a>
         </div>
+        {read}
       </div>
     </section>
 {shelf("latest", "Latest episodes", E[:5], f'<a href="{YT}/videos">Show all</a>')}
@@ -175,5 +178,86 @@ home = f'''    <section class="intro">
     <script src="/contact-form.js" defer></script>'''
 (R / "public/index.html").write_text(page("/", TITLE, DESC, home, '  <script type="application/ld+json">' + json.dumps(graph, ensure_ascii=False) + "</script>\n"), encoding="utf-8")
 
-(R / "public/sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://161laps.com/</loc></url>\n</urlset>\n', encoding="utf-8")
-print("built", len(E), "episodes")
+def secs(t):
+    v = 0
+    for x in t.split(":"): v = v * 60 + int(x)
+    return v
+
+def episode(d):
+    e = next(x for x in E if x["n"] == d["n"])
+    url = f"https://161laps.com/episodes/{d['slug']}/"
+    yt = f"https://www.youtube.com/watch?v={e['id']}"
+    img = f"https://i.ytimg.com/vi/{e['id']}/maxresdefault.jpg"
+    host, guest = "Paul Burfitt", e["guest"]
+    at = lambda t, words, c="": f'<a class="at{c}" href="{yt}&amp;t={secs(t)}s" data-at="{secs(t)}">{words}</a>'
+    raw = (R / f"content/episodes/{d['slug']}.txt").read_text(encoding="utf-8")
+    parts, chapters = [], []
+    for block in re.split(r"^## ", raw, flags=re.M)[1:]:
+        head, _, body = block.partition("\n")
+        t, name = head.split(" ", 1)
+        chapters.append((t, name))
+        said = []
+        for line in filter(None, (x.strip() for x in body.split("\n"))):
+            m = re.match(r"([PN]): (.*)", line)
+            if m:
+                who = host if m[1] == "P" else guest
+                said.append(f'<p class="{"host-says" if m[1] == "P" else "guest-says"}"><b>{who.split()[0]}:</b> {esc(m[2], quote=False)}</p>')
+            else:
+                said.append(f"<p>{esc(line, quote=False)}</p>")
+        parts.append(f"""        <details>
+          <summary><h3>{esc(name)}</h3><span>{t}</span></summary>
+          <p>{at(t, "Watch this part")}</p>
+          {chr(10).join("          " + x for x in said).strip()}
+        </details>""")
+    topics = "\n".join(f"""        <li>
+          <h3>{esc(h)}</h3>
+          <p>{esc(p)}</p>
+          {at(t, f"Watch from {t}")}
+        </li>""" for t, h, p in d["topics"])
+    more = [x for x in E if x["n"] != d["n"]][:5]
+    ends = [secs(t) for t, _ in chapters][1:] + [d["seconds"]]
+    graph = {"@context": "https://schema.org", "@graph": [
+        {"@type": "VideoObject", "@id": url + "#video", "name": e["title"], "description": d["desc"], "thumbnailUrl": [img], "uploadDate": d["date"] + "T10:40:46+10:00", "duration": f"PT{d['seconds']}S", "embedUrl": f"https://www.youtube.com/embed/{e['id']}", "url": url,
+         "hasPart": [{"@type": "Clip", "name": n, "startOffset": secs(t), "endOffset": z, "url": f"{url}?t={secs(t)}"} for (t, n), z in zip(chapters, ends)]},
+        {"@type": "PodcastEpisode", "@id": url + "#episode", "name": e["title"], "episodeNumber": d["n"], "datePublished": d["date"], "description": d["desc"], "url": url, "duration": f"PT{d['seconds']}S", "video": {"@id": url + "#video"},
+         "partOfSeries": {"@type": "PodcastSeries", "@id": "https://161laps.com/#show", "name": "161 Laps", "url": "https://161laps.com/"},
+         "author": {"@type": "Person", "@id": "https://161laps.com/#paul-burfitt", "name": host}, "actor": {"@type": "Person", "name": guest}},
+        {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "161 Laps", "item": "https://161laps.com/"}, {"@type": "ListItem", "position": 2, "name": guest, "item": url}]},
+    ]}
+    when = "{2} {1} {0}".format(d["date"][:4], ["January","February","March","April","May","June","July","August","September","October","November","December"][int(d["date"][5:7]) - 1], int(d["date"][8:]))
+    body = f"""    <article class="ep">
+      <header class="ep-head">
+        <h1>{esc(d['h1'])}</h1>
+        <p class="meta">Episode {d['n']} · {e['min']} min · <time datetime="{d['date']}">{when}</time></p>
+      </header>
+      <div class="ep-video" id="watch"><iframe id="ep-frame" src="https://www.youtube.com/embed/{e['id']}?rel=0&amp;playsinline=1" title="{esc(e['title'])}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <div class="ep-text">
+        {"".join(f"<p>{esc(x)}</p>" for x in d["intro"])}
+        <div class="btns"><a class="btn" href="{SPOTIFY}">Spotify</a><a class="btn" href="{APPLE}">Apple Podcasts</a></div>
+        <h2>What we talked about</h2>
+        <ul class="topics">
+{topics}
+        </ul>
+        <h2 id="transcript">Full transcript</h2>
+        <p class="meta">Edited lightly so it’s easier to read. Choose a section to open it.</p>
+{chr(10).join(parts)}
+        <aside class="ep-join">
+          <h2>Get on the mailing list</h2>
+          <p>New episodes, competitions and merch, straight to your inbox.</p>
+          <a class="btn btn-main" href="/#join">Join the list</a>
+        </aside>
+      </div>
+    </article>
+{shelf("more", "More episodes", more)}
+    <dialog class="player" id="player" aria-label="Video player">
+      <div class="player-bar"><a id="player-yt" href="{YT}">Watch on YouTube</a><button type="button" id="player-close">Close</button></div>
+      <div class="player-frame" id="player-frame"></div>
+    </dialog>"""
+    out = R / f"public/episodes/{d['slug']}"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(page(f"/episodes/{d['slug']}/", d["title"], d["desc"], body, '  <script type="application/ld+json">' + json.dumps(graph, ensure_ascii=False) + "</script>\n", img), encoding="utf-8")
+
+for d in P.values(): episode(d)
+urls = ["/"] + [f"/episodes/{d['slug']}/" for d in P.values()]
+(R / "public/sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>https://161laps.com{u}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
+print("built", len(E), "episodes,", len(P), "episode pages")
