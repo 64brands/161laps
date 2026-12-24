@@ -268,26 +268,19 @@ async function handleContact(request, env) {
 // ---------------------------------------------------------------- mailing list
 // Goes to the Google Sheet through its Apps Script (tools/google-apps-script/Code.gs).
 // If Google can't be reached, the details are emailed to Paul so nobody is lost.
-async function askSheet(env, payload) {
-  var options = payload
-    ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }
-    : {};
-  var response = await fetch(env.SIGNUP_SCRIPT_URL, options);
+async function saveToSheet(env, details) {
+  var response = await fetch(env.SIGNUP_SCRIPT_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(details),
+  });
   var data = await response.json();
   if (!data || !data.ok) throw new Error("sheet: " + (data && data.error));
-  return data;
 }
 
 async function handleSignup(request, env) {
-  if (request.method === "GET") {
-    try {
-      return json({ ok: true, full: !!(await askSheet(env)).full }, 200, { "Cache-Control": "public, max-age=30" });
-    } catch (err) {
-      return json({ ok: true, full: false }, 200, { "Cache-Control": "no-store" });
-    }
-  }
   if (request.method !== "POST") {
-    return json({ ok: false, error: "method-not-allowed" }, 405, { Allow: "GET, POST" });
+    return json({ ok: false, error: "method-not-allowed" }, 405, { Allow: "POST" });
   }
   var body;
   try {
@@ -308,8 +301,8 @@ async function handleSignup(request, env) {
   }
 
   try {
-    var saved = await askSheet(env, d);
-    return json({ ok: true, existing: !!saved.existing, number: saved.number || 0 }, 200);
+    await saveToSheet(env, d);
+    return json({ ok: true }, 200);
   } catch (err) {
     console.log("Sign-up sheet failed: " + err);
   }
@@ -326,7 +319,7 @@ async function handleSignup(request, env) {
       text: "The Google Sheet didn't answer, so add this one by hand.\n\nName: " + d.first_name + " " + d.surname + "\nEmail: " + d.email + "\nPhone: " + (d.phone || "not given"),
     }),
   }).catch(function () { return { ok: false }; });
-  return sent.ok ? json({ ok: true, number: 0 }, 200) : json({ ok: false, error: "save-failed" }, 500);
+  return sent.ok ? json({ ok: true }, 200) : json({ ok: false, error: "save-failed" }, 500);
 }
 
 export default {

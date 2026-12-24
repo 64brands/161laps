@@ -37,10 +37,6 @@
   });
   form.dial.value = "+61";
 
-  fetch("/api/signup").then(function (r) { return r.json(); }).then(function (d) {
-    if (d.full) offer.textContent = "New episodes, competitions and merch, straight to your inbox.";
-  }).catch(function () {});
-
   function done(heading, words) {
     form.hidden = true;
     offer.hidden = true;
@@ -70,9 +66,7 @@
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (!d.ok) throw new Error();
-        if (d.existing) done("You’re already on the list", "That email address has already joined, so there’s nothing more to do.");
-        else if (d.number && d.number <= 100) done("You’re in", "You’re number " + d.number + " of the first 100, so I’ll be in touch about your sticker. Cheers, Paul.");
-        else done("You’re on the list", "Thanks for joining. Cheers, Paul.");
+        done("You’re on the list", "Thanks for joining. Cheers, Paul.");
       })
       .catch(function () {
         button.disabled = false;

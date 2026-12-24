@@ -86,7 +86,7 @@ def page(path, title, desc, body, extra=""):
     </nav>
     <p>161 Laps is produced by <a href="https://64.com.au/">64 Brands</a> in Queensland, Australia. © 2026</p>
   </footer>
-  <script src="/js/site.js?v=2" defer></script>
+  <script src="/js/site.js?v=3" defer></script>
 </body>
 </html>
 '''
@@ -123,7 +123,7 @@ home = f'''    <section class="intro">
       <img src="/assets/badge.svg" alt="" width="600" height="600">
       <div class="join-main">
         <h2 id="join-h">Get on the mailing list</h2>
-        <p id="offer">New episodes, competitions and merch, straight to your inbox. The first 100 people to join get a free 161 Laps window sticker, posted anywhere in the world.</p>
+        <p id="offer">New episodes, competitions and merch, straight to your inbox.</p>
         <form id="signup" novalidate>
           <div class="two">
             <label>First name<input name="first_name" autocomplete="given-name" maxlength="80" required></label>
