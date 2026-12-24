@@ -60,7 +60,7 @@ def page(path, title, desc, body, extra=""):
   <link rel="icon" href="/assets/icon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="/assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icon-180.png">
-  <link rel="stylesheet" href="/css/site.css?v=9">
+  <link rel="stylesheet" href="/css/site.css?v=10">
 {extra}</head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -86,7 +86,7 @@ def page(path, title, desc, body, extra=""):
     </nav>
     <p>161 Laps is produced by <a href="https://64.com.au/">64 Brands</a> in Queensland, Australia. © 2026</p>
   </footer>
-  <script src="/js/site.js?v=3" defer></script>
+  <script src="/js/site.js?v=4" defer></script>
 </body>
 </html>
 '''

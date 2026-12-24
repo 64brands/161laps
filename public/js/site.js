@@ -23,6 +23,15 @@
   box.addEventListener("close", function () { frame.replaceChildren(); });
 })();
 
+// Touch screens have no mouse, so a thumbnail turns to colour as it reaches the middle of the screen.
+(function () {
+  if (!window.IntersectionObserver || !matchMedia("(hover: none)").matches) return;
+  var watch = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { e.target.closest(".card").classList.toggle("mid", e.isIntersecting); });
+  }, { rootMargin: "-38% -49% -38% -49%" });
+  document.querySelectorAll(".card .thumb").forEach(function (t) { watch.observe(t); });
+})();
+
 // Mailing list
 (function () {
   var form = document.getElementById("signup");
