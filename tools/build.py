@@ -66,7 +66,7 @@ def page(path, title, desc, body, extra="", image="https://161laps.com/assets/he
   <link rel="icon" href="/assets/icon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="/assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icon-180.png">
-  <link rel="stylesheet" href="/css/site.css?v=13">
+  <link rel="stylesheet" href="/css/site.css?v=14">
 {extra}</head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -108,18 +108,17 @@ apps = [f'<a href="{esc(u)}">{n}</a>' for n, u in MORE_APPS if u]
 also = " and ".join([", ".join(apps[:-1]), apps[-1]]) if len(apps) > 1 else apps[0]
 old = (R / "content/contact.html").read_text(encoding="utf-8")
 P = {d["n"]: d for d in (json.loads(x.read_text(encoding="utf-8")) for x in sorted((R / "content/episodes").glob("*.json")))}
-read = f'<p class="read"><a href="/episodes/{P[f["n"]]["slug"]}/">Read the full interview</a></p>' if f["n"] in P else ""
+read = f' · <a href="/episodes/{P[f["n"]]["slug"]}/">Read the interview</a>' if f["n"] in P else ""
 home = f'''    <section class="intro">
       <h1>Inside the stories and business of motorsport</h1>
       <a class="feature" href="https://www.youtube.com/watch?v={f['id']}" data-video="{f['id']}" data-title="{esc(f['title'])}">
         <span class="thumb">{thumb(f, True)}<span class="play" aria-hidden="true"></span></span>
       </a>
       <div class="feature-text">
-        <p class="meta">Episode {f['n']} · {f['min']} min</p>
+        <p class="meta">Episode {f['n']} · {f['min']} min{read}</p>
         <h2>{esc(f['guest'])}</h2>
         <p>{esc(f['intro'])}</p>
         {badges("https://www.youtube.com/watch?v=" + f["id"])}
-        {read}
       </div>
     </section>
 {shelf("latest", "Latest episodes", E[:5], f'<a href="{YT}/videos">Show all</a>')}
