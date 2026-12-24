@@ -60,7 +60,7 @@ def page(path, title, desc, body, extra=""):
   <link rel="icon" href="/assets/icon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="/assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icon-180.png">
-  <link rel="stylesheet" href="/css/site.css?v=6">
+  <link rel="stylesheet" href="/css/site.css?v=7">
 {extra}</head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -120,7 +120,6 @@ home = f'''    <section class="intro">
     </section>
 {shelf("latest", "Latest episodes", E[:5], f'<a href="{YT}/videos">Show all</a>')}
     <section class="join" id="join" aria-labelledby="join-h">
-      <img src="/assets/badge.svg" alt="" width="600" height="600">
       <div class="join-main">
         <h2 id="join-h">Get on the mailing list</h2>
         <p id="offer">New episodes, competitions and merch, straight to your inbox.</p>

@@ -57,7 +57,6 @@ section { scroll-margin-top: 76px; }
 /* Mailing list and contact: matching panels with everything centred */
 .join, .contact { margin: 22px var(--pad); padding: 30px 20px; border-radius: 16px; background: var(--panel); }
 .join-main, .contact-main { max-width: 640px; margin: 0 auto; }
-.join > img { width: 112px; height: 112px; margin: 0 auto 18px; }
 .join h2, .contact h2 { text-align: center; margin-bottom: 8px; }
 #offer, .contact-intro { text-align: center; margin-bottom: 24px; text-wrap: balance; }
 .join form .small { text-align: center; margin-bottom: 0; }
@@ -92,6 +91,14 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--green); out
 .done h3 { font-size: 30px; margin-bottom: 10px; }
 .done h3 { margin-top: 0; }
 
+/* Mailing list: white panel, black type and keylines */
+.join { background: #fff; color: #000; }
+.join .small, .join .form-status { color: #000; }
+.join .form-status { font-weight: 700; }
+#signup input, #signup select { background-color: #fff; border-color: #000; color: #000; }
+#signup select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E"); }
+.join input:focus, .join select:focus, .join :focus-visible { outline-color: #000; }
+
 .player { width: min(1100px, 100vw); max-width: none; padding: 0; border: 0; background: #000; color: #fff; }
 .player::backdrop { background: rgba(0, 0, 0, 0.88); }
 .player-bar { display: flex; justify-content: space-between; align-items: center; padding: 6px var(--pad); }
@@ -115,7 +122,6 @@ footer nav a { padding: 8px 0; color: #fff; text-decoration: none; }
   .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; overflow: visible; }
   .row li { max-width: none; }
   .join, .contact { margin-top: 34px; margin-bottom: 34px; padding: 52px 40px; }
-  .join > img { width: 132px; height: 132px; }
   .host { padding-top: 44px; padding-bottom: 44px; text-align: center; }
   .host p { text-wrap: pretty; }
 }
