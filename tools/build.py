@@ -1,4 +1,4 @@
-"""Builds public/index.html and public/sticker/index.html.
+"""Builds public/index.html.
 New episode: add it to the top of content/episodes.json, then run: python3 tools/build.py"""
 import json, re, html, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent
@@ -60,7 +60,7 @@ def page(path, title, desc, body, extra=""):
   <link rel="icon" href="/assets/icon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="/assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icon-180.png">
-  <link rel="stylesheet" href="/css/site.css?v=4">
+  <link rel="stylesheet" href="/css/site.css?v=5">
 {extra}</head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -68,7 +68,7 @@ def page(path, title, desc, body, extra=""):
     <a class="brand" href="/" aria-label="161 Laps home"><img src="/assets/logo.svg" alt="161 Laps" width="2710" height="1604"></a>
     <nav aria-label="Main">
       <a href="/#latest">Episodes</a>
-      <a href="/sticker/">Free sticker</a>
+      <a href="/#join">Mailing list</a>
       <a href="/#contact">Contact</a>
     </nav>
     <a class="pill" href="{SUB}">Subscribe</a>
@@ -81,12 +81,12 @@ def page(path, title, desc, body, extra=""):
       <a href="{YT}">YouTube</a>
       <a href="{APPLE}">Apple Podcasts</a>
 {f'      <a href="{SPOTIFY}">Spotify</a>' if SPOTIFY else ''}
-      <a href="/sticker/">Mailing list</a>
+      <a href="/#join">Mailing list</a>
       <a href="/#contact">Contact</a>
     </nav>
     <p>161 Laps is produced by <a href="https://64.com.au/">64 Brands</a> in Queensland, Australia. © 2026</p>
   </footer>
-  <script src="/js/site.js?v=1" defer></script>
+  <script src="/js/site.js?v=2" defer></script>
 </body>
 </html>
 '''
@@ -119,12 +119,30 @@ home = f'''    <section class="intro">
       </div>
     </section>
 {shelf("latest", "Latest episodes", E[:5], f'<a href="{YT}/videos">Show all</a>')}
-    <section class="promo" aria-labelledby="promo-h">
+    <section class="join" id="join" aria-labelledby="join-h">
       <img src="/assets/badge.svg" alt="" width="600" height="600">
-      <div>
-        <h2 id="promo-h">Free 161 Laps window sticker</h2>
-        <p>The first 100 people to join the mailing list get one posted free, anywhere in the world.</p>
-        <a class="btn btn-main" href="/sticker/">Get my sticker</a>
+      <div class="join-main">
+        <h2 id="join-h">Get on the mailing list</h2>
+        <p id="offer">New episodes, competitions and merch, straight to your inbox. The first 100 people to join get a free 161 Laps window sticker, posted anywhere in the world.</p>
+        <form id="signup" novalidate>
+          <div class="two">
+            <label>First name<input name="first_name" autocomplete="given-name" maxlength="80" required></label>
+            <label>Surname<input name="surname" autocomplete="family-name" maxlength="80" required></label>
+          </div>
+          <label>Email<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+          <div class="contact-phone">
+            <label>Code<select name="dial" aria-label="Country dial code"></select></label>
+            <label>Phone (optional)<input type="tel" name="phone" autocomplete="tel-national" inputmode="tel" maxlength="24"></label>
+          </div>
+          <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+          <p class="form-status" id="signup-status" role="status"></p>
+          <button class="btn btn-main" type="submit">Join the list</button>
+          <p class="small">Unsubscribe any time.</p>
+        </form>
+        <div class="done" id="signup-done" tabindex="-1" hidden>
+          <h3 id="done-h"></h3><p id="done-p"></p>
+          <a class="btn btn-main" href="{SUB}">Subscribe on YouTube</a>
+        </div>
       </div>
     </section>
 {shelf("more", "More from the show", E[5:])}
@@ -156,37 +174,5 @@ home = f'''    <section class="intro">
     <script src="/contact-form.js" defer></script>'''
 (R / "public/index.html").write_text(page("/", TITLE, DESC, home, '  <script type="application/ld+json">' + json.dumps(graph, ensure_ascii=False) + "</script>\n"), encoding="utf-8")
 
-sticker = '''    <section class="signup">
-      <img class="sticker" src="/assets/badge.svg" alt="161 Laps window sticker" width="600" height="600">
-      <div class="signup-main">
-        <h1>Free 161 Laps window sticker</h1>
-        <p class="lead" id="offer">Join the mailing list and I’ll post you a sticker for your car. The first 100 people get one free, anywhere in the world.</p>
-        <form id="signup" novalidate>
-          <label>Your name<input name="name" autocomplete="name" maxlength="120" required></label>
-          <label>Email<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
-          <fieldset id="address">
-            <legend>Where should I post it?</legend>
-            <label>Country<select name="country" autocomplete="country" required></select></label>
-            <label>Street address or PO box<input name="line1" autocomplete="address-line1" maxlength="160" required></label>
-            <label>Unit, building or company (optional)<input name="line2" autocomplete="address-line2" maxlength="160"></label>
-            <label>Suburb or city<input name="city" autocomplete="address-level2" maxlength="100" required></label>
-            <div class="two">
-              <label>State or region<input name="state" autocomplete="address-level1" maxlength="60"></label>
-              <label>Postcode<input name="postcode" autocomplete="postal-code" maxlength="20"></label>
-            </div>
-          </fieldset>
-          <label class="check"><input type="checkbox" name="agree" required><span>Yes, send me 161 Laps emails about new episodes, competitions and merch. I can unsubscribe any time.</span></label>
-          <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-          <p class="form-status" id="signup-status" role="status"></p>
-          <button class="btn btn-main" type="submit">Join and get my sticker</button>
-          <p class="small">One sticker per household, while the 100 last. Your address is only used to post your sticker.</p>
-        </form>
-        <div class="done" id="signup-done" tabindex="-1" hidden>
-          <h2 id="done-h"></h2><p id="done-p"></p>
-          <a class="btn btn-main" href="''' + SUB + '''">Subscribe on YouTube</a> <a class="btn" href="/">Watch an episode</a>
-        </div>
-      </div>
-    </section>'''
-(R / "public/sticker/index.html").write_text(page("/sticker/", "Free 161 Laps Window Sticker | 161 Laps", "Join the 161 Laps mailing list. The first 100 people get a free window sticker posted anywhere in the world.", sticker), encoding="utf-8")
-(R / "public/sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://161laps.com/</loc></url>\n  <url><loc>https://161laps.com/sticker/</loc></url>\n</urlset>\n', encoding="utf-8")
+(R / "public/sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://161laps.com/</loc></url>\n</urlset>\n', encoding="utf-8")
 print("built", len(E), "episodes")

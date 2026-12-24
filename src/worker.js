@@ -265,7 +265,7 @@ async function handleContact(request, env) {
   return json({ ok: true }, 200);
 }
 
-// ---------------------------------------------------------------- mailing list and free sticker
+// ---------------------------------------------------------------- mailing list
 // Goes to the Google Sheet through its Apps Script (tools/google-apps-script/Code.gs).
 // If Google can't be reached, the details are emailed to Paul so nobody is lost.
 async function askSheet(env, payload) {
@@ -297,26 +297,24 @@ async function handleSignup(request, env) {
   }
   if (!body || typeof body !== "object") return json({ ok: false, error: "invalid-request" }, 400);
   if (String(body.website || "").trim()) return json({ ok: true }, 200);
-  if (!singleLine(body.name) || !isEmail(body.email) || !body.agree) {
+  var d = {
+    first_name: singleLine(body.first_name).slice(0, 80),
+    surname: singleLine(body.surname).slice(0, 80),
+    email: singleLine(body.email).slice(0, 200),
+    phone: singleLine(body.phone).slice(0, 40),
+  };
+  if (!d.first_name || !d.surname || !isEmail(d.email)) {
     return json({ ok: false, error: "missing-details" }, 400);
-  }
-  var d = { sticker: body.sticker === true };
-  ["name", "email", "country", "line1", "line2", "city", "state", "postcode"].forEach(function (key) {
-    d[key] = singleLine(body[key]).slice(0, 200);
-  });
-  if (d.sticker && (!d.line1 || !d.city || !d.country)) {
-    return json({ ok: false, error: "missing-address" }, 400);
   }
 
   try {
     var saved = await askSheet(env, d);
-    return json({ ok: true, existing: !!saved.existing, sticker: saved.sticker || false, household: !!saved.household, full: !!saved.full }, 200);
+    return json({ ok: true, existing: !!saved.existing, number: saved.number || 0 }, 200);
   } catch (err) {
     console.log("Sign-up sheet failed: " + err);
   }
 
   if (!env.RESEND_API_KEY) return json({ ok: false, error: "save-failed" }, 500);
-  var address = [d.line1, d.line2, d.city, d.state, d.postcode, d.country].filter(Boolean).join(", ");
   var sent = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
@@ -324,11 +322,11 @@ async function handleSignup(request, env) {
       from: CONTACT_FROM,
       to: [CONTACT_TO],
       reply_to: d.email,
-      subject: "161 Laps sign-up NOT in the sheet: " + d.name,
-      text: "The Google Sheet didn't answer, so add this one by hand.\n\nName: " + d.name + "\nEmail: " + d.email + "\nAddress: " + (address || "none") + "\nWants sticker: " + (d.sticker ? "yes" : "no"),
+      subject: "161 Laps sign-up NOT in the sheet: " + d.first_name + " " + d.surname,
+      text: "The Google Sheet didn't answer, so add this one by hand.\n\nName: " + d.first_name + " " + d.surname + "\nEmail: " + d.email + "\nPhone: " + (d.phone || "not given"),
     }),
   }).catch(function () { return { ok: false }; });
-  return sent.ok ? json({ ok: true }, 200) : json({ ok: false, error: "save-failed" }, 500);
+  return sent.ok ? json({ ok: true, number: 0 }, 200) : json({ ok: false, error: "save-failed" }, 500);
 }
 
 export default {

@@ -54,9 +54,9 @@ section { scroll-margin-top: 76px; }
 .card .meta { display: block; }
 .card:hover strong { text-decoration: underline; }
 
-.promo { margin: 14px var(--pad); padding: 26px 22px; border-radius: 16px; background: var(--panel); display: grid; gap: 20px; justify-items: start; }
-.promo img { width: 120px; height: 120px; }
-.promo h2 { margin-bottom: 8px; }
+.join { margin: 14px var(--pad); padding: 26px 20px; border-radius: 16px; background: var(--panel); }
+.join > img { width: 104px; height: 104px; margin-bottom: 18px; }
+.join h2 { margin-bottom: 8px; }
 .listen { padding: 30px var(--pad); }
 .listen h2 { margin-bottom: 10px; }
 .listen iframe { display: block; width: 100%; height: 280px; border: 0; border-radius: 12px; background: #161616; margin: 4px 0 18px; }
@@ -66,8 +66,9 @@ section { scroll-margin-top: 76px; }
 .host h2, .contact h2 { margin-bottom: 14px; }
 
 form label { display: block; margin-bottom: 16px; font-size: 15px; }
-.contact-form input, .contact-form select, .contact-form textarea, #signup input:not([type=checkbox]), #signup select { display: block; width: 100%; min-height: 50px; margin-top: 6px; padding: 12px 14px; border: 1px solid #6c6f75; border-radius: 10px; background: var(--panel); font-size: 16px; }
+.contact-form input, .contact-form select, .contact-form textarea, #signup input, #signup select { display: block; width: 100%; min-height: 50px; margin-top: 6px; padding: 12px 14px; border: 1px solid #6c6f75; border-radius: 10px; background: var(--panel); font-size: 16px; }
 .contact-form textarea { min-height: 140px; }
+#signup input, #signup select { background: var(--bg); }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--green); outline-offset: 0; }
 .contact-phone { display: grid; grid-template-columns: 112px 1fr; gap: 10px; }
 .contact-hp, .hp { position: absolute; left: -9999px; }
@@ -75,20 +76,12 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--green); out
 .is-error, .form-status { color: var(--green); }
 .contact-status { margin-top: 14px; }
 
-.signup { padding: 24px var(--pad) 40px; }
-.sticker { width: 150px; height: 150px; margin: 6px 0 22px; }
-.signup h1 { font-size: clamp(32px, 9vw, 46px); margin-bottom: 12px; }
-.lead { font-size: 19px; margin-bottom: 24px; }
-fieldset { border: 0; margin: 0; padding: 8px 0 0; min-width: 0; }
-legend { padding: 0; font-weight: 700; font-size: 19px; margin-bottom: 14px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.check { display: flex !important; gap: 12px; align-items: flex-start; }
-.check input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--green); }
 .form-status:empty { display: none; }
 #signup .btn { width: 100%; }
 .small { color: var(--soft); font-size: 14px; margin-top: 14px; }
-.done h2 { font-size: 30px; margin-bottom: 10px; }
-.done .btn { margin: 6px 6px 0 0; }
+.done h3 { font-size: 30px; margin-bottom: 10px; }
+.done h3 { margin-top: 0; }
 
 .player { width: min(1100px, 100vw); max-width: none; padding: 0; border: 0; background: #000; color: #fff; }
 .player::backdrop { background: rgba(0, 0, 0, 0.88); }
@@ -112,10 +105,8 @@ footer nav a { padding: 8px 0; color: #fff; text-decoration: none; }
   .feature-text h2 { font-size: 40px; }
   .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; overflow: visible; }
   .row li { max-width: none; }
-  .promo { grid-template-columns: 150px 1fr; align-items: center; gap: 34px; padding: 34px 40px; }
-  .promo img { width: 150px; height: 150px; }
+  .join { display: grid; grid-template-columns: 220px minmax(0, 600px); gap: 56px; padding: 44px 48px; }
+  .join > img { width: 220px; height: 220px; margin: 0; }
   .host, .contact { max-width: none; padding-right: calc(100vw - var(--pad) - 720px); }
-  .signup { display: grid; grid-template-columns: 340px minmax(0, 560px); gap: 70px; padding-top: 60px; }
-  .sticker { width: 340px; height: 340px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

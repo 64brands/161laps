@@ -23,38 +23,29 @@
   box.addEventListener("close", function () { frame.replaceChildren(); });
 })();
 
-// Mailing list and free sticker form
+// Mailing list
 (function () {
   var form = document.getElementById("signup");
   if (!form) return;
-  var address = document.getElementById("address");
+  var offer = document.getElementById("offer");
   var status = document.getElementById("signup-status");
   var button = form.querySelector("[type=submit]");
-  var stickers = true;
-  var ISO = "AU NZ GB US AF AL DZ AS AD AO AI AG AR AM AW AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BR VG BN BG BF BI KH CM CA CV KY CF TD CL CN CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI XK KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NI NE NG NU NF KP MK MP NO OM PK PW PS PA PG PY PE PH PL PT PR QA RE RO RU RW WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA KR SS ES LK KN LC VC SD SR SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE UY VI UZ VU VA VE VN WF YE ZM ZW".split(" ");
-  var names = null;
-  try { names = new Intl.DisplayNames(["en-AU"], { type: "region" }); } catch (e) {}
-  var list = ISO.map(function (c) { return (names && names.of(c)) || c; });
-  var top = list.slice(0, 4);
-  var rest = list.slice(4).sort(function (a, b) { return a.localeCompare(b); });
-  form.country.replaceChildren.apply(form.country, top.concat(rest).map(function (n) { return new Option(n, n); }));
 
-  function noStickers() {
-    stickers = false;
-    address.hidden = true;
-    address.disabled = true;
-    document.querySelector(".signup h1").textContent = "Join the 161 Laps mailing list";
-    document.getElementById("offer").textContent = "All 100 free stickers are gone, but you can still join for new episodes, competitions and merch.";
-    form.querySelector(".small").hidden = true;
-    button.textContent = "Join the mailing list";
-  }
-  fetch("/api/signup").then(function (r) { return r.json(); }).then(function (d) { if (d.full) noStickers(); }).catch(function () {});
+  // Same country codes as the contact form.
+  document.querySelectorAll("#contact-form [name=dial] option").forEach(function (o) {
+    if (o.value) form.dial.appendChild(o.cloneNode(true));
+  });
+  form.dial.value = "+61";
 
-  function done(heading, text) {
+  fetch("/api/signup").then(function (r) { return r.json(); }).then(function (d) {
+    if (d.full) offer.textContent = "New episodes, competitions and merch, straight to your inbox.";
+  }).catch(function () {});
+
+  function done(heading, words) {
     form.hidden = true;
-    document.getElementById("offer").hidden = true;
+    offer.hidden = true;
     document.getElementById("done-h").textContent = heading;
-    document.getElementById("done-p").textContent = text;
+    document.getElementById("done-p").textContent = words;
     var box = document.getElementById("signup-done");
     box.hidden = false;
     box.focus();
@@ -64,25 +55,24 @@
     event.preventDefault();
     var bad = Array.prototype.find.call(form.elements, function (el) { return el.willValidate && !el.checkValidity(); });
     if (bad) {
-      status.textContent = bad.name === "agree" ? "Please tick the box to join the mailing list."
-        : bad.name === "email" ? "Please enter a valid email address."
-        : "Please fill in: " + bad.closest("label").firstChild.textContent.toLowerCase() + ".";
+      status.textContent = bad.name === "email" ? "Please enter a valid email address."
+        : "Please enter your " + bad.closest("label").firstChild.textContent.toLowerCase() + ".";
       bad.focus();
       return;
     }
     status.textContent = "";
     button.disabled = true;
     var data = Object.fromEntries(new FormData(form));
-    data.sticker = stickers;
+    var phone = data.phone.trim();
+    data.phone = !phone || phone.charAt(0) === "+" ? phone : data.dial + " " + (data.dial === "+39" ? phone : phone.replace(/^0/, ""));
+    delete data.dial;
     fetch("/api/signup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (!d.ok) throw new Error();
-        if (d.existing) done("You’re already on the list", "That email address has already signed up, so there’s nothing more to do.");
-        else if (d.sticker) done("You’re in", "You’re number " + d.sticker + " of 100. Your sticker will be in the post soon.");
-        else if (d.household) done("You’re on the list", "There’s already a sticker on its way to that address, and it’s one per household. Thanks for joining.");
-        else if (stickers && d.full) done("You’re on the list", "The 100 free stickers have just run out, but you’ll be first to hear about new episodes, competitions and merch.");
-        else done("You’re on the list", "Thanks for joining.");
+        if (d.existing) done("You’re already on the list", "That email address has already joined, so there’s nothing more to do.");
+        else if (d.number && d.number <= 100) done("You’re in", "You’re number " + d.number + " of the first 100, so I’ll be in touch about your sticker. Cheers, Paul.");
+        else done("You’re on the list", "Thanks for joining. Cheers, Paul.");
       })
       .catch(function () {
         button.disabled = false;
