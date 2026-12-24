@@ -15,7 +15,7 @@ section { scroll-margin-top: 76px; }
 .skip { position: absolute; left: -9999px; }
 .skip:focus { left: 12px; top: 12px; z-index: 20; background: #fff; color: #000; padding: 10px 14px; }
 
-.bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 16px; padding: calc(10px + env(safe-area-inset-top)) var(--pad) 10px; background: rgba(11, 11, 12, 0.94); }
+.bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 16px; padding: calc(10px + env(safe-area-inset-top)) var(--pad) 10px; background: var(--bg); }
 .brand img { width: 66px; height: auto; }
 .bar nav { display: flex; gap: 16px; margin-left: auto; font-size: 15px; }
 .bar nav a { text-decoration: none; color: var(--soft); padding: 10px 0; white-space: nowrap; }
@@ -54,21 +54,30 @@ section { scroll-margin-top: 76px; }
 .card .meta { display: block; }
 .card:hover strong { text-decoration: underline; }
 
-.join { margin: 14px var(--pad); padding: 26px 20px; border-radius: 16px; background: var(--panel); }
-.join > img { width: 104px; height: 104px; margin-bottom: 18px; }
-.join h2 { margin-bottom: 8px; }
+/* Mailing list and contact: matching panels with everything centred */
+.join, .contact { margin: 22px var(--pad); padding: 30px 20px; border-radius: 16px; background: var(--panel); }
+.join-main, .contact-main { max-width: 640px; margin: 0 auto; }
+.join > img { width: 112px; height: 112px; margin: 0 auto 18px; }
+.join h2, .contact h2 { text-align: center; margin-bottom: 8px; }
+#offer, .contact-intro { text-align: center; margin-bottom: 24px; text-wrap: balance; }
+.join form .small { text-align: center; margin-bottom: 0; }
+.done, .contact-success { text-align: center; }
 .listen { padding: 30px var(--pad); }
 .listen h2 { margin-bottom: 10px; }
 .listen iframe { display: block; width: 100%; height: 280px; border: 0; border-radius: 12px; background: #161616; margin: 4px 0 18px; }
 .also { margin: 14px 0 0; color: var(--soft); font-size: 16px; }
 .also a { color: #fff; display: inline-block; padding: 6px 0; }
-.host, .contact { padding: 30px var(--pad); max-width: 720px; }
-.host h2, .contact h2 { margin-bottom: 14px; }
+.host { padding: 30px var(--pad); }
+.host > * { max-width: 760px; margin-left: auto; margin-right: auto; }
+.host h2 { margin-bottom: 14px; }
 
 form label { display: block; margin-bottom: 16px; font-size: 15px; }
 .contact-form input, .contact-form select, .contact-form textarea, #signup input, #signup select { display: block; width: 100%; min-height: 50px; margin-top: 6px; padding: 12px 14px; border: 1px solid #6c6f75; border-radius: 10px; background: var(--panel); font-size: 16px; }
 .contact-form textarea { min-height: 140px; }
-#signup input, #signup select { background: var(--bg); }
+#signup input, .contact-form input, .contact-form textarea { background: var(--bg); }
+/* Same height and style as the other boxes in every browser, Safari included */
+#signup select, .contact-form select { -webkit-appearance: none; appearance: none; height: 50px; padding-right: 34px; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") right 14px center no-repeat; }
+#signup input, .contact-form input { height: 50px; }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--green); outline-offset: 0; }
 .contact-phone { display: grid; grid-template-columns: 112px 1fr; gap: 10px; }
 .contact-hp, .hp { position: absolute; left: -9999px; }
@@ -78,7 +87,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--green); out
 
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .form-status:empty { display: none; }
-#signup .btn { width: 100%; }
+#signup .btn, .contact-form .btn { width: 100%; }
 .small { color: var(--soft); font-size: 14px; margin-top: 14px; }
 .done h3 { font-size: 30px; margin-bottom: 10px; }
 .done h3 { margin-top: 0; }
@@ -105,8 +114,9 @@ footer nav a { padding: 8px 0; color: #fff; text-decoration: none; }
   .feature-text h2 { font-size: 40px; }
   .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; overflow: visible; }
   .row li { max-width: none; }
-  .join { display: grid; grid-template-columns: 220px minmax(0, 600px); gap: 56px; padding: 44px 48px; }
-  .join > img { width: 220px; height: 220px; margin: 0; }
-  .host, .contact { max-width: none; padding-right: calc(100vw - var(--pad) - 720px); }
+  .join, .contact { margin-top: 34px; margin-bottom: 34px; padding: 52px 40px; }
+  .join > img { width: 132px; height: 132px; }
+  .host { padding-top: 44px; padding-bottom: 44px; text-align: center; }
+  .host p { text-wrap: pretty; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

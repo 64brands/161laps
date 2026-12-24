@@ -60,7 +60,7 @@ def page(path, title, desc, body, extra=""):
   <link rel="icon" href="/assets/icon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="/assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icon-180.png">
-  <link rel="stylesheet" href="/css/site.css?v=5">
+  <link rel="stylesheet" href="/css/site.css?v=6">
 {extra}</head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -163,9 +163,11 @@ home = f'''    <section class="intro">
       <p>Bathurst is 161 laps. You can do everything right for 160 laps, and it can all change in an instant on the last.</p>
     </section>
     <section class="contact" id="contact" aria-labelledby="get-in-touch">
+      <div class="contact-main">
       <h2 id="get-in-touch">Get in touch</h2>
-      <p>Know someone who should be on the show, or want to talk about working together? Send me a message.</p>
+      <p class="contact-intro">Know someone who should be on the show, or want to talk about working together? Send me a message.</p>
 {old}
+      </div>
     </section>
     <dialog class="player" id="player" aria-label="Video player">
       <div class="player-bar"><a id="player-yt" href="{YT}">Watch on YouTube</a><button type="button" id="player-close">Close</button></div>
