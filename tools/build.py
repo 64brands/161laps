@@ -6,8 +6,9 @@ E = json.loads((R / "content/episodes.json").read_text(encoding="utf-8"))
 esc = html.escape
 YT = "https://www.youtube.com/@161laps"
 SUB = YT + "?sub_confirmation=1"
-APPLE = "https://podcasts.apple.com/au/podcast/161-laps/id6835795306"
-SPOTIFY = ""  # paste the show link here and the button appears
+APPLE = "https://podcasts.apple.com/podcast/id6835795306"
+SPOTIFY = "https://open.spotify.com/show/0pjoymp2Grg8Ubv0090YK5"
+ACAST = "https://embed.acast.com/6afbd37a8b6a3d4d2ec7b8d2?theme=light&cover=false&episode-order=desc&accentColor=ffffff&bgColor=161616&secondaryColor=ffffff&feed=true"
 TITLE = "161 Laps | The Business and Stories of Supercars, GT and NASCAR"
 DESC = "161 Laps is a motorsport interview show hosted by Paul Burfitt. Long conversations with drivers, team owners and the people who run the sport, from Neil Crompton to Paul Dumbrell."
 
@@ -53,7 +54,7 @@ def page(path, title, desc, body, extra=""):
   <link rel="icon" href="/assets/icon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="/assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icon-180.png">
-  <link rel="stylesheet" href="/css/site.css?v=2">
+  <link rel="stylesheet" href="/css/site.css?v=3">
 {extra}</head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -104,9 +105,8 @@ home = f'''    <section class="intro">
         <p>{esc(f['intro'])}</p>
         <div class="btns">
           <a class="btn btn-main" href="https://www.youtube.com/watch?v={f['id']}" data-video="{f['id']}" data-title="{esc(f['title'])}">Watch now</a>
-          <a class="btn" href="{YT}">YouTube</a>
-          <a class="btn" href="{APPLE}">Apple Podcasts</a>
           {spot}
+          <a class="btn" href="{APPLE}">Apple Podcasts</a>
         </div>
       </div>
     </section>
@@ -120,6 +120,15 @@ home = f'''    <section class="intro">
       </div>
     </section>
 {shelf("more", "More from the show", E[5:])}
+    <section class="listen" id="listen" aria-labelledby="listen-h">
+      <h2 id="listen-h">Listen to the podcast</h2>
+      <p>Every episode is also out as audio. Play it here, or follow the show in your podcast app.</p>
+      <iframe src="{esc(ACAST)}" title="161 Laps podcast player" loading="lazy" allow="autoplay"></iframe>
+      <div class="btns">
+        <a class="btn" href="{SPOTIFY}">Spotify</a>
+        <a class="btn" href="{APPLE}">Apple Podcasts</a>
+      </div>
+    </section>
     <section class="host" id="host" aria-labelledby="host-h">
       <h2 id="host-h">About the show</h2>
       <p>161 Laps is an interview show about the people, stories and lives behind motorsport, not just what happens on the racetrack. There’s no race recap and no press-conference script.</p>
