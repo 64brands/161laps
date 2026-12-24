@@ -103,7 +103,7 @@ function validateContact(body) {
 
 function formatSubmittedAest(date) {
   var parts = new Intl.DateTimeFormat("en-AU", {
-    timeZone: "Australia/Sydney",
+    timeZone: "Australia/Brisbane",
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -137,6 +137,38 @@ function formatSubmittedAest(date) {
   );
 }
 
+// The email that lands in Paul's inbox. Same layout as the NoBSDomains emails:
+// brand logo, big type, one line per detail, and the message in its own box.
+function enquiryHtml(e) {
+  var F = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;";
+  var link = "color:#111111;text-decoration:underline;";
+  var rows = e.rows
+    .filter(function (r) { return r[1]; })
+    .map(function (r) {
+      var v = escapeHtml(r[1]);
+      if (r[2]) v = '<a href="' + escapeHtml(r[2]) + '" style="' + link + '">' + v + "</a>";
+      return (
+        '<tr><td width="92" style="' + F + 'font-size:16px;line-height:24px;color:#6e6e73;padding:12px 12px 12px 0;border-bottom:1px solid #e5e5ea;vertical-align:top;white-space:nowrap">' +
+        escapeHtml(r[0]) +
+        '</td><td style="' + F + 'font-size:18px;line-height:24px;color:#111111;padding:12px 0;border-bottom:1px solid #e5e5ea;word-break:break-word">' +
+        v + "</td></tr>"
+      );
+    })
+    .join("");
+  return (
+    '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>' +
+    '<body style="margin:0;padding:0;background:#ffffff"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff"><tr><td style="padding:24px 20px">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">' +
+    '<tr><td style="padding:0 0 22px 0"><img src="' + e.logo.src + '" width="' + e.logo.width + '" height="' + e.logo.height + '" alt="' + escapeHtml(e.logo.alt) + '" style="display:block;border:0"></td></tr>' +
+    '<tr><td style="' + F + 'font-size:26px;line-height:32px;font-weight:700;color:#111111;padding:0 0 12px 0">' + escapeHtml(e.title) + "</td></tr>" +
+    '<tr><td style="padding:0 0 26px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + rows + "</table></td></tr>" +
+    '<tr><td style="' + F + 'font-size:18px;line-height:28px;color:#111111;background:#f5f5f7;border-left:5px solid ' + e.colour + ';padding:18px 20px">' + escapeHtml(e.message).replace(/\n/g, "<br>") + "</td></tr>" +
+    '<tr><td style="padding:26px 0 0 0"><a href="' + escapeHtml(e.reply) + '" style="' + F + 'display:inline-block;background:#111111;color:#ffffff;font-size:18px;font-weight:700;text-decoration:none;padding:14px 28px;border-radius:10px">Reply</a></td></tr>' +
+    '<tr><td style="' + F + 'font-size:14px;line-height:20px;color:#6e6e73;padding:26px 0 0 0">' + escapeHtml(e.footer) + "</td></tr>" +
+    "</table></td></tr></table></body></html>"
+  );
+}
+
 function buildEmail(body) {
   var submitted = formatSubmittedAest(new Date());
   var subject = singleLine(body.subject);
@@ -144,7 +176,6 @@ function buildEmail(body) {
   var email = singleLine(body.email);
   var phone = String(body.phone).trim();
   var message = String(body.message).trim();
-  var safeEmail = escapeHtml(email);
 
   var text = [
     "New 161 Laps website enquiry",
@@ -160,26 +191,19 @@ function buildEmail(body) {
     "Submitted: " + submitted,
   ].join("\n");
 
-  var html =
-    "<p><strong>New 161 Laps website enquiry</strong></p>" +
-    "<p><strong>Enquiry Type:</strong> " +
-    escapeHtml(subject) +
-    "</p>" +
-    "<p><strong>Name:</strong> " +
-    escapeHtml(name) +
-    "</p>" +
-    "<p><strong>Email:</strong> " +
-    safeEmail +
-    "</p>" +
-    "<p><strong>Phone:</strong> " +
-    escapeHtml(phone) +
-    "</p>" +
-    "<p><strong>Message:</strong><br>" +
-    escapeHtml(message).replace(/\n/g, "<br>") +
-    "</p>" +
-    "<p><strong>Submitted:</strong> " +
-    escapeHtml(submitted) +
-    "</p>";
+  var html = enquiryHtml({
+    logo: { src: "https://64.com.au/assets/email/161-laps-sig-v2.png", width: 88, height: 88, alt: "161 Laps" },
+    colour: "#d2ff00",
+    title: subject,
+    rows: [
+      ["Name", name],
+      ["Email", email, "mailto:" + email],
+      ["Phone", phone, "tel:" + phone.replace(/[^\d+]/g, "")],
+    ],
+    message: message,
+    reply: "mailto:" + email + "?subject=" + encodeURIComponent("Re: 161 Laps"),
+    footer: "161laps.com contact form · " + submitted,
+  });
 
   return {
     from: CONTACT_FROM,
