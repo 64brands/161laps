@@ -18,6 +18,12 @@ ACAST = "https://embed.acast.com/6afbd37a8b6a3d4d2ec7b8d2?theme=light&cover=fals
 TITLE = "161 Laps | The Business and Stories of Supercars, GT and NASCAR"
 DESC = "161 Laps is a motorsport interview show hosted by Paul Burfitt. Long conversations with drivers, team owners and the people who run the sport, from Neil Crompton to Paul Dumbrell."
 
+def badges(youtube):
+    """YouTube, Spotify and Apple Podcasts buttons, always in that order on one line."""
+    return '<div class="badges">' + "".join(
+        f'<a href="{u}"><img src="/assets/badge-{n}.png" alt="{a}" width="298" height="77"></a>' for u, n, a in [
+            (youtube, "youtube", "Watch on YouTube"), (SPOTIFY, "spotify", "Listen on Spotify"), (APPLE, "apple-podcasts", "Listen on Apple Podcasts")]) + "</div>"
+
 def thumb(e, eager=False):
     i = f"https://i.ytimg.com/vi/{e['id']}/"
     return (f'<img src="{i}hq720.jpg" srcset="{i}mqdefault.jpg 320w, {i}hq720.jpg 1280w" sizes="(min-width: 900px) {"620px" if eager else "240px"}, {"92vw" if eager else "72vw"}" '
@@ -60,7 +66,7 @@ def page(path, title, desc, body, extra=""):
   <link rel="icon" href="/assets/icon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="/assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icon-180.png">
-  <link rel="stylesheet" href="/css/site.css?v=10">
+  <link rel="stylesheet" href="/css/site.css?v=12">
 {extra}</head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -92,7 +98,6 @@ def page(path, title, desc, body, extra=""):
 '''
 
 f = next(e for e in E if e.get("featured"))
-spot = f'<a class="btn" href="{SPOTIFY}">Spotify</a>' if SPOTIFY else ""
 graph = {"@context": "https://schema.org", "@graph": [
     {"@type": "WebSite", "@id": "https://161laps.com/#website", "name": "161 Laps", "url": "https://161laps.com/", "publisher": {"@id": "https://161laps.com/#organization"}},
     {"@type": "Organization", "@id": "https://161laps.com/#organization", "name": "161 Laps", "url": "https://161laps.com/", "logo": "https://161laps.com/assets/icon-192.png", "sameAs": [YT, APPLE, SPOTIFY] + [u for _, u in MORE_APPS if u], "founder": {"@id": "https://161laps.com/#paul-burfitt"}, "parentOrganization": {"@type": "Organization", "name": "64 Brands", "url": "https://64.com.au/"}},
@@ -113,9 +118,8 @@ home = f'''    <section class="intro">
         <p>{esc(f['intro'])}</p>
         <div class="btns">
           <a class="btn btn-main" href="https://www.youtube.com/watch?v={f['id']}" data-video="{f['id']}" data-title="{esc(f['title'])}">Watch now</a>
-          {spot}
-          <a class="btn" href="{APPLE}">Apple Podcasts</a>
         </div>
+        {badges("https://www.youtube.com/watch?v=" + f["id"])}
       </div>
     </section>
 {shelf("latest", "Latest episodes", E[:5], f'<a href="{YT}/videos">Show all</a>')}
@@ -149,10 +153,7 @@ home = f'''    <section class="intro">
       <h2 id="listen-h">Listen to the podcast</h2>
       <p>Every episode is also out as audio. Play it here, or follow the show in your podcast app.</p>
       <iframe src="{esc(ACAST)}" title="161 Laps podcast player" loading="lazy" allow="autoplay"></iframe>
-      <div class="btns">
-        <a class="btn" href="{SPOTIFY}">Spotify</a>
-        <a class="btn" href="{APPLE}">Apple Podcasts</a>
-      </div>
+      {badges(YT)}
       <p class="also">Also on {also}</p>
     </section>
     <section class="host" id="host" aria-labelledby="host-h">
