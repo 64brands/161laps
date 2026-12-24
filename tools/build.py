@@ -103,7 +103,7 @@ apps = [f'<a href="{esc(u)}">{n}</a>' for n, u in MORE_APPS if u]
 also = " and ".join([", ".join(apps[:-1]), apps[-1]]) if len(apps) > 1 else apps[0]
 old = (R / "content/contact.html").read_text(encoding="utf-8")
 home = f'''    <section class="intro">
-      <h1>Inside the business and stories of Supercars, GT and NASCAR</h1>
+      <h1>Inside the stories and business of motorsport</h1>
       <a class="feature" href="https://www.youtube.com/watch?v={f['id']}" data-video="{f['id']}" data-title="{esc(f['title'])}">
         <span class="thumb">{thumb(f, True)}<span class="play" aria-hidden="true"></span></span>
       </a>
