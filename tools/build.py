@@ -60,7 +60,7 @@ def page(path, title, desc, body, extra=""):
   <link rel="icon" href="/assets/icon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="/assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icon-180.png">
-  <link rel="stylesheet" href="/css/site.css?v=7">
+  <link rel="stylesheet" href="/css/site.css?v=8">
 {extra}</head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
