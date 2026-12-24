@@ -1,0 +1,50 @@
+      <div class="contact-success" hidden role="status" aria-live="polite">
+        <p class="contact-success-kicker">MESSAGE SENT</p>
+        <p class="contact-success-thanks">Thanks — I’ll get back to you.</p>
+      </div>
+      <form class="contact-form" id="contact-form" novalidate>
+        <label class="contact-field contact-field--subject">
+          <span class="lab">Subject</span>
+          <select name="subject" required>
+            <option value="" disabled selected>Subject</option>
+            <option value="Become a Guest">Become a Guest</option>
+            <option value="General Comments">General Comments</option>
+            <option value="Commercial Partnerships">Commercial Partnerships</option>
+          </select>
+        </label>
+        <label class="contact-field contact-field--name">
+          <span class="lab">Your Name</span>
+          <input type="text" name="name" autocomplete="name" required>
+        </label>
+        <label class="contact-field contact-field--email">
+          <span class="lab">Email Address</span>
+          <input type="email" name="email" autocomplete="email" inputmode="email" required>
+        </label>
+        <div class="contact-phone">
+          <label class="contact-field contact-field--dial">
+            <span class="lab">Country dial code</span>
+            <select name="dial" required>
+              <option value="" disabled selected>Code</option>
+            </select>
+          </label>
+          <label class="contact-field contact-field--number">
+            <span class="lab">Phone Number</span>
+            <input type="tel" name="phone" autocomplete="tel-national" inputmode="tel" required>
+          </label>
+        </div>
+        <label class="contact-field contact-field--message">
+          <span class="lab">Your Message</span>
+          <textarea name="message" rows="6" required></textarea>
+        </label>
+        <p class="contact-word-count" aria-live="polite">0 / 500 words</p>
+        <div class="contact-hp" aria-hidden="true">
+          <label>
+            Website
+            <input type="text" name="website" tabindex="-1" autocomplete="off">
+          </label>
+        </div>
+        <button class="contact-send btn btn-main" type="submit">
+          Send message
+        </button>
+      </form>
+      <p class="contact-status" hidden></p>

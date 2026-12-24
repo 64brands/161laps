@@ -1,0 +1,174 @@
+"""Builds public/index.html and public/sticker/index.html.
+New episode: add it to the top of content/episodes.json, then run: python3 tools/build.py"""
+import json, re, html, pathlib
+R = pathlib.Path(__file__).resolve().parent.parent
+E = json.loads((R / "content/episodes.json").read_text(encoding="utf-8"))
+esc = html.escape
+YT = "https://www.youtube.com/@161laps"
+SUB = YT + "?sub_confirmation=1"
+APPLE = "https://podcasts.apple.com/au/podcast/161-laps/id6835795306"
+SPOTIFY = ""  # paste the show link here and the button appears
+TITLE = "161 Laps | The Business and Stories of Supercars, GT and NASCAR"
+DESC = "161 Laps is a motorsport interview show hosted by Paul Burfitt. Long conversations with drivers, team owners and the people who run the sport, from Neil Crompton to Paul Dumbrell."
+
+def thumb(e, eager=False):
+    i = f"https://i.ytimg.com/vi/{e['id']}/"
+    return (f'<img src="{i}hq720.jpg" srcset="{i}mqdefault.jpg 320w, {i}hq720.jpg 1280w" sizes="(min-width: 900px) {"620px" if eager else "240px"}, {"92vw" if eager else "72vw"}" '
+            f'alt="" width="1280" height="720" {"fetchpriority=high" if eager else "loading=lazy"} decoding="async">')
+
+def card(e):
+    return f'''        <li><a class="card" href="https://www.youtube.com/watch?v={e['id']}" data-video="{e['id']}" data-title="{esc(e['title'])}">
+          <span class="thumb">{thumb(e)}<span class="play" aria-hidden="true"></span></span>
+          <strong>{esc(e['guest'])}</strong>
+          <span class="role">{esc(e['role'])}</span>
+          <span class="meta">Episode {e['n']} · {e['min']} min</span>
+        </a></li>'''
+
+def shelf(id_, heading, eps, more=""):
+    return f'''    <section class="shelf" aria-labelledby="{id_}">
+      <div class="shelf-head"><h2 id="{id_}">{heading}</h2>{more}</div>
+      <ul class="row">
+{chr(10).join(card(e) for e in eps)}
+      </ul>
+    </section>'''
+
+def page(path, title, desc, body, extra=""):
+    url = "https://161laps.com" + path
+    return f'''<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{esc(title)}</title>
+  <meta name="description" content="{esc(desc)}">
+  <link rel="canonical" href="{url}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="161 Laps">
+  <meta property="og:title" content="{esc(title)}">
+  <meta property="og:description" content="{esc(desc)}">
+  <meta property="og:url" content="{url}">
+  <meta property="og:image" content="https://161laps.com/assets/hero.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0b0b0c">
+  <link rel="icon" href="/assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/assets/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon-180.png">
+  <link rel="stylesheet" href="/css/site.css?v=1">
+{extra}</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar">
+    <a class="brand" href="/" aria-label="161 Laps home"><img src="/assets/logo.svg" alt="161 Laps" width="2710" height="1604"></a>
+    <nav aria-label="Main">
+      <a href="/#latest">Episodes</a>
+      <a href="/sticker/">Free sticker</a>
+      <a href="/#contact">Contact</a>
+    </nav>
+    <a class="pill" href="{SUB}">Subscribe</a>
+  </header>
+  <main id="main">
+{body}
+  </main>
+  <footer>
+    <nav aria-label="Listen and follow">
+      <a href="{YT}">YouTube</a>
+      <a href="{APPLE}">Apple Podcasts</a>
+{f'      <a href="{SPOTIFY}">Spotify</a>' if SPOTIFY else ''}
+      <a href="/sticker/">Mailing list</a>
+      <a href="/#contact">Contact</a>
+    </nav>
+    <p>161 Laps is produced by <a href="https://64.com.au/">64 Brands</a> in Queensland, Australia. © 2026</p>
+  </footer>
+  <script src="/js/site.js?v=1" defer></script>
+</body>
+</html>
+'''
+
+f = next(e for e in E if e.get("featured"))
+spot = f'<a class="btn" href="{SPOTIFY}">Spotify</a>' if SPOTIFY else ""
+graph = {"@context": "https://schema.org", "@graph": [
+    {"@type": "WebSite", "@id": "https://161laps.com/#website", "name": "161 Laps", "url": "https://161laps.com/", "publisher": {"@id": "https://161laps.com/#organization"}},
+    {"@type": "Organization", "@id": "https://161laps.com/#organization", "name": "161 Laps", "url": "https://161laps.com/", "logo": "https://161laps.com/assets/icon-192.png", "sameAs": [YT, APPLE] + ([SPOTIFY] if SPOTIFY else []), "founder": {"@id": "https://161laps.com/#paul-burfitt"}, "parentOrganization": {"@type": "Organization", "name": "64 Brands", "url": "https://64.com.au/"}},
+    {"@type": "PodcastSeries", "@id": "https://161laps.com/#show", "name": "161 Laps", "url": "https://161laps.com/", "description": DESC, "webFeed": "https://feeds.acast.com/public/shows/6afbd37a8b6a3d4d2ec7b8d2", "author": {"@id": "https://161laps.com/#paul-burfitt"}},
+    {"@type": "Person", "@id": "https://161laps.com/#paul-burfitt", "name": "Paul Burfitt", "jobTitle": "Founder and Host", "url": "https://161laps.com/#host", "sameAs": ["https://www.linkedin.com/in/paulburfitt/", "https://64.com.au/"]},
+]}
+old = (R / "content/contact.html").read_text(encoding="utf-8")
+home = f'''    <section class="intro">
+      <h1>Inside the business and stories of Supercars, GT and NASCAR</h1>
+      <a class="feature" href="https://www.youtube.com/watch?v={f['id']}" data-video="{f['id']}" data-title="{esc(f['title'])}">
+        <span class="thumb">{thumb(f, True)}<span class="play" aria-hidden="true"></span></span>
+      </a>
+      <div class="feature-text">
+        <p class="meta">Episode {f['n']} · {f['min']} min</p>
+        <h2>{esc(f['guest'])}</h2>
+        <p>{esc(f['intro'])}</p>
+        <div class="btns">
+          <a class="btn btn-main" href="https://www.youtube.com/watch?v={f['id']}" data-video="{f['id']}" data-title="{esc(f['title'])}">Watch now</a>
+          <a class="btn" href="{YT}">YouTube</a>
+          <a class="btn" href="{APPLE}">Apple Podcasts</a>
+          {spot}
+        </div>
+      </div>
+    </section>
+{shelf("latest", "Latest episodes", E[:5], f'<a href="{YT}/videos">Show all</a>')}
+    <section class="promo" aria-labelledby="promo-h">
+      <img src="/assets/badge.svg" alt="" width="600" height="600">
+      <div>
+        <h2 id="promo-h">Free 161 Laps window sticker</h2>
+        <p>The first 100 people to join the mailing list get one posted free, anywhere in the world.</p>
+        <a class="btn btn-main" href="/sticker/">Get my sticker</a>
+      </div>
+    </section>
+{shelf("more", "More from the show", E[5:])}
+    <section class="host" id="host" aria-labelledby="host-h">
+      <h2 id="host-h">About the show</h2>
+      <p>161 Laps is an interview show about the people, stories and lives behind motorsport, not just what happens on the racetrack. There’s no race recap and no press-conference script.</p>
+      <p>I’m Paul Burfitt. I’ve raced cars, managed drivers and professional race teams, worked with sponsors, negotiated commercial partnerships and experienced both the excitement and the frustrations that come with being part of the sport.</p>
+      <p>Bathurst is 161 laps. You can do everything right for 160 laps, and it can all change in an instant on the last.</p>
+    </section>
+    <section class="contact" id="contact" aria-labelledby="get-in-touch">
+      <h2 id="get-in-touch">Get in touch</h2>
+      <p>Know someone who should be on the show, or want to talk about working together? Send me a message.</p>
+{old}
+    </section>
+    <dialog class="player" id="player" aria-label="Video player">
+      <div class="player-bar"><a id="player-yt" href="{YT}">Watch on YouTube</a><button type="button" id="player-close">Close</button></div>
+      <div class="player-frame" id="player-frame"></div>
+    </dialog>
+    <script src="/contact-form.js" defer></script>'''
+(R / "public/index.html").write_text(page("/", TITLE, DESC, home, '  <script type="application/ld+json">' + json.dumps(graph, ensure_ascii=False) + "</script>\n"), encoding="utf-8")
+
+sticker = '''    <section class="signup">
+      <img class="sticker" src="/assets/badge.svg" alt="161 Laps window sticker" width="600" height="600">
+      <div class="signup-main">
+        <h1>Free 161 Laps window sticker</h1>
+        <p class="lead" id="offer">Join the mailing list and I’ll post you a sticker for your car. The first 100 people get one free, anywhere in the world.</p>
+        <form id="signup" novalidate>
+          <label>Your name<input name="name" autocomplete="name" maxlength="120" required></label>
+          <label>Email<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+          <fieldset id="address">
+            <legend>Where should I post it?</legend>
+            <label>Country<select name="country" autocomplete="country" required></select></label>
+            <label>Street address or PO box<input name="line1" autocomplete="address-line1" maxlength="160" required></label>
+            <label>Unit, building or company (optional)<input name="line2" autocomplete="address-line2" maxlength="160"></label>
+            <label>Suburb or city<input name="city" autocomplete="address-level2" maxlength="100" required></label>
+            <div class="two">
+              <label>State or region<input name="state" autocomplete="address-level1" maxlength="60"></label>
+              <label>Postcode<input name="postcode" autocomplete="postal-code" maxlength="20"></label>
+            </div>
+          </fieldset>
+          <label class="check"><input type="checkbox" name="agree" required><span>Yes, send me 161 Laps emails about new episodes, competitions and merch. I can unsubscribe any time.</span></label>
+          <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+          <p class="form-status" id="signup-status" role="status"></p>
+          <button class="btn btn-main" type="submit">Join and get my sticker</button>
+          <p class="small">One sticker per household, while the 100 last. Your address is only used to post your sticker.</p>
+        </form>
+        <div class="done" id="signup-done" tabindex="-1" hidden>
+          <h2 id="done-h"></h2><p id="done-p"></p>
+          <a class="btn btn-main" href="''' + SUB + '''">Subscribe on YouTube</a> <a class="btn" href="/">Watch an episode</a>
+        </div>
+      </div>
+    </section>'''
+(R / "public/sticker/index.html").write_text(page("/sticker/", "Free 161 Laps Window Sticker | 161 Laps", "Join the 161 Laps mailing list. The first 100 people get a free window sticker posted anywhere in the world.", sticker), encoding="utf-8")
+(R / "public/sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://161laps.com/</loc></url>\n  <url><loc>https://161laps.com/sticker/</loc></url>\n</urlset>\n', encoding="utf-8")
+print("built", len(E), "episodes")

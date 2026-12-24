@@ -1,6 +1,7 @@
 /**
  * 161laps Worker.
  * Static pages stay on the assets pipeline. /api/contact sends mail via Resend.
+ * /api/signup saves the mailing list to a Google Sheet (secret: SIGNUP_SCRIPT_URL).
  * RESEND_API_KEY is a Worker secret, same setting used by the FI50 contact form.
  */
 
@@ -264,6 +265,72 @@ async function handleContact(request, env) {
   return json({ ok: true }, 200);
 }
 
+// ---------------------------------------------------------------- mailing list and free sticker
+// Goes to the Google Sheet through its Apps Script (tools/google-apps-script/Code.gs).
+// If Google can't be reached, the details are emailed to Paul so nobody is lost.
+async function askSheet(env, payload) {
+  var options = payload
+    ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }
+    : {};
+  var response = await fetch(env.SIGNUP_SCRIPT_URL, options);
+  var data = await response.json();
+  if (!data || !data.ok) throw new Error("sheet: " + (data && data.error));
+  return data;
+}
+
+async function handleSignup(request, env) {
+  if (request.method === "GET") {
+    try {
+      return json({ ok: true, full: !!(await askSheet(env)).full }, 200, { "Cache-Control": "public, max-age=30" });
+    } catch (err) {
+      return json({ ok: true, full: false }, 200, { "Cache-Control": "no-store" });
+    }
+  }
+  if (request.method !== "POST") {
+    return json({ ok: false, error: "method-not-allowed" }, 405, { Allow: "GET, POST" });
+  }
+  var body;
+  try {
+    body = await request.json();
+  } catch (err) {
+    return json({ ok: false, error: "invalid-request" }, 400);
+  }
+  if (!body || typeof body !== "object") return json({ ok: false, error: "invalid-request" }, 400);
+  if (String(body.website || "").trim()) return json({ ok: true }, 200);
+  if (!singleLine(body.name) || !isEmail(body.email) || !body.agree) {
+    return json({ ok: false, error: "missing-details" }, 400);
+  }
+  var d = { sticker: body.sticker === true };
+  ["name", "email", "country", "line1", "line2", "city", "state", "postcode"].forEach(function (key) {
+    d[key] = singleLine(body[key]).slice(0, 200);
+  });
+  if (d.sticker && (!d.line1 || !d.city || !d.country)) {
+    return json({ ok: false, error: "missing-address" }, 400);
+  }
+
+  try {
+    var saved = await askSheet(env, d);
+    return json({ ok: true, existing: !!saved.existing, sticker: saved.sticker || false, full: !!saved.full }, 200);
+  } catch (err) {
+    console.log("Sign-up sheet failed: " + err);
+  }
+
+  if (!env.RESEND_API_KEY) return json({ ok: false, error: "save-failed" }, 500);
+  var address = [d.line1, d.line2, d.city, d.state, d.postcode, d.country].filter(Boolean).join(", ");
+  var sent = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: CONTACT_FROM,
+      to: [CONTACT_TO],
+      reply_to: d.email,
+      subject: "161 Laps sign-up NOT in the sheet: " + d.name,
+      text: "The Google Sheet didn't answer, so add this one by hand.\n\nName: " + d.name + "\nEmail: " + d.email + "\nAddress: " + (address || "none") + "\nWants sticker: " + (d.sticker ? "yes" : "no"),
+    }),
+  }).catch(function () { return { ok: false }; });
+  return sent.ok ? json({ ok: true }, 200) : json({ ok: false, error: "save-failed" }, 500);
+}
+
 export default {
   async fetch(request, env) {
     var url = new URL(request.url);
@@ -272,6 +339,9 @@ export default {
     }
     if (url.pathname === "/sitemap.xml/") {
       return permanentRedirect("https://161laps.com/sitemap.xml");
+    }
+    if (url.pathname === "/api/signup") {
+      return handleSignup(request, env);
     }
     if (isContactApi(url.pathname)) {
       return handleContact(request, env);
