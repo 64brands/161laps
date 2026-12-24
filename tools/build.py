@@ -4,6 +4,7 @@ New episode: add it to the top of content/episodes.json, then run: python3 tools
 import json, re, html, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent
 E = json.loads((R / "content/episodes.json").read_text(encoding="utf-8"))
+P = {d["n"]: d for d in (json.loads(x.read_text(encoding="utf-8")) for x in sorted((R / "content/episodes").glob("*.json")))}
 esc = html.escape
 YT = "https://www.youtube.com/@161laps"
 SUB = YT + "?sub_confirmation=1"
@@ -31,12 +32,13 @@ def thumb(e, eager=False):
             f'alt="" width="1280" height="720" {"fetchpriority=high" if eager else "loading=lazy"} decoding="async">')
 
 def card(e):
+    more = f'<a class="read" href="/{P[e["n"]]["slug"]}">Read the interview</a>' if e["n"] in P else ""
     return f'''        <li><a class="card" href="https://www.youtube.com/watch?v={e['id']}" data-video="{e['id']}" data-title="{esc(e['title'])}">
           <span class="thumb">{thumb(e)}<span class="play" aria-hidden="true"></span></span>
           <strong>{esc(e['guest'])}</strong>
           <span class="role">{esc(e['role'])}</span>
           <span class="meta">Episode {e['n']} · {e['min']} min</span>
-        </a></li>'''
+        </a>{more}</li>'''
 
 def shelf(id_, heading, eps, more=""):
     return f'''    <section class="shelf" aria-labelledby="{id_}">
@@ -67,7 +69,7 @@ def page(path, title, desc, body, extra="", image="https://161laps.com/assets/he
   <link rel="icon" href="/assets/icon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="/assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icon-180.png">
-  <link rel="stylesheet" href="/css/site.css?v=14">
+  <link rel="stylesheet" href="/css/site.css?v=15">
 {extra}</head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -108,7 +110,6 @@ graph = {"@context": "https://schema.org", "@graph": [
 apps = [f'<a href="{esc(u)}">{n}</a>' for n, u in MORE_APPS if u]
 also = " and ".join([", ".join(apps[:-1]), apps[-1]]) if len(apps) > 1 else apps[0]
 old = (R / "content/contact.html").read_text(encoding="utf-8")
-P = {d["n"]: d for d in (json.loads(x.read_text(encoding="utf-8")) for x in sorted((R / "content/episodes").glob("*.json")))}
 read = f' · <a href="/{P[f["n"]]["slug"]}">Read the interview</a>' if f["n"] in P else ""
 home = f'''    <section class="intro">
       <h1>Inside the stories and business of motorsport</h1>
@@ -215,7 +216,7 @@ def episode(d):
     more = [x for x in E if x["n"] != d["n"]][:5]
     ends = [secs(t) for t, _ in chapters][1:] + [d["seconds"]]
     graph = {"@context": "https://schema.org", "@graph": [
-        {"@type": "VideoObject", "@id": url + "#video", "name": e["title"], "description": d["desc"], "thumbnailUrl": [img], "uploadDate": d["date"] + "T10:40:46+10:00", "duration": f"PT{d['seconds']}S", "embedUrl": f"https://www.youtube.com/embed/{e['id']}", "url": url,
+        {"@type": "VideoObject", "@id": url + "#video", "name": e["title"], "description": d["desc"], "thumbnailUrl": [img], "uploadDate": d.get("uploaded", d["date"]), "duration": f"PT{d['seconds']}S", "embedUrl": f"https://www.youtube.com/embed/{e['id']}", "url": url,
          "hasPart": [{"@type": "Clip", "name": n, "startOffset": secs(t), "endOffset": z, "url": f"{url}?t={secs(t)}"} for (t, n), z in zip(chapters, ends)]},
         {"@type": "PodcastEpisode", "@id": url + "#episode", "name": e["title"], "episodeNumber": d["n"], "datePublished": d["date"], "description": d["desc"], "url": url, "duration": f"PT{d['seconds']}S", "video": {"@id": url + "#video"},
          "partOfSeries": {"@type": "PodcastSeries", "@id": "https://161laps.com/#show", "name": "161 Laps", "url": "https://161laps.com/"},

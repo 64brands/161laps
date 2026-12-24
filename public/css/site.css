@@ -63,6 +63,8 @@ section { scroll-margin-top: 76px; }
 .card .role { display: block; color: var(--soft); font-size: 15px; line-height: 1.35; margin: 3px 0; }
 .card .meta { display: block; }
 .card:hover strong { text-decoration: underline; }
+.read { display: inline-block; padding: 6px 0; color: var(--soft); font-size: 14px; }
+.read:hover { color: #fff; }
 
 /* Mailing list and contact: matching panels with everything centred */
 .join, .contact { margin: 22px var(--pad); padding: 30px 20px; border-radius: 16px; background: var(--panel); }
