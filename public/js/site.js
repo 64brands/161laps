@@ -80,6 +80,7 @@
         if (!d.ok) throw new Error();
         if (d.existing) done("You’re already on the list", "That email address has already signed up, so there’s nothing more to do.");
         else if (d.sticker) done("You’re in", "You’re number " + d.sticker + " of 100. Your sticker will be in the post soon.");
+        else if (d.household) done("You’re on the list", "There’s already a sticker on its way to that address, and it’s one per household. Thanks for joining.");
         else if (stickers && d.full) done("You’re on the list", "The 100 free stickers have just run out, but you’ll be first to hear about new episodes, competitions and merch.");
         else done("You’re on the list", "Thanks for joining.");
       })

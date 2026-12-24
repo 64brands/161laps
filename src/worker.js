@@ -310,7 +310,7 @@ async function handleSignup(request, env) {
 
   try {
     var saved = await askSheet(env, d);
-    return json({ ok: true, existing: !!saved.existing, sticker: saved.sticker || false, full: !!saved.full }, 200);
+    return json({ ok: true, existing: !!saved.existing, sticker: saved.sticker || false, household: !!saved.household, full: !!saved.full }, 200);
   } catch (err) {
     console.log("Sign-up sheet failed: " + err);
   }

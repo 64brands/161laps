@@ -47,13 +47,14 @@ function add(d) {
   var number = '';
   var count = used();
   var wants = d.sticker && clean(d.line1);
-  if (wants && count < LIMIT && !sameHouse(d)) {
+  var repeat = wants && sameHouse(d);
+  if (wants && count < LIMIT && !repeat) {
     number = count + 1;
     tab(POST).appendRow([number, d.name, d.line1, d.line2, d.city, d.state, d.postcode, d.country, email, now(), ''].map(safe));
   }
   list.appendRow([d.name, email, now(), d.country, number].map(safe));
   SpreadsheetApp.flush();
-  return { ok: true, sticker: number || false, full: used() >= LIMIT };
+  return { ok: true, sticker: number || false, household: !!repeat, full: used() >= LIMIT };
 }
 
 /** One sticker per household: same street address and postcode. */
